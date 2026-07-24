@@ -117,5 +117,22 @@
       "en": "<p style=\"margin:0in; font-family:&quot;Trebuchet MS&quot;; font-size:12.0pt\">You\nno longer need to wash the window or take curtains to the cleaners. SQUID\nitself doesn't catch dust, so you'll save a lot of time!</p>\n\n<p style=\"margin:0in; font-family:&quot;Trebuchet MS&quot;; font-size:12.0pt\">&nbsp;</p>\n\n<p style=\"margin:0in; font-family:&quot;Trebuchet MS&quot;; font-size:12.0pt\">If\nthe SQUID does get dirty, you can clean it directly on the window: you can dust\nit with a vacuum cleaner with a brush attachment (e.g., for cat or dog hair),\nremove simple stains with a microfiber cloth, and stubborn stains with a fabric\ncleaner.</p>",
       "de": "<p style=\"margin:0in; font-family:&quot;Trebuchet MS&quot;; font-size:12.0pt; color:black\">Du\nmusst weder die Fenster waschen noch Vorhänge zur Reinigung bringen. SQUID\nselbst zieht keinen Staub an – so sparst du viel Zeit!</p>\n\n<p style=\"margin:0in; font-family:&quot;Trebuchet MS&quot;; font-size:12.0pt; color:black\">Sollte\nSQUID doch einmal schmutzig werden, kannst du es direkt am Fenster reinigen:\nStaube es mit einem Staubsauger mit Bürstenaufsatz ab (z. B. für Katzen- oder\nHundehaare), entferne einfache Flecken mit einem Mikrofasertuch und hartnäckige\nFlecken mit einem Textilreiniger.</p>"
     }
+  },
+  {
+    "id": "tpl_u3t6myg",
+    "tag": "HR",
+    "title": "HR++(+)",
+    "subject": {
+      "nl": "HR++(+)",
+      "fr": "HR++(+)",
+      "en": "HR++(+)",
+      "de": "HR++(+)"
+    },
+    "body": {
+      "nl": "<p style=\"margin:0in; font-family:&quot;Trebuchet MS&quot;; font-size:12.0pt\"><span style=\"color:#212121\">We hebben SQUID laten testen op hoogrendementsglas en\ndeze passeerde alle testen. Het is zo dat we op&nbsp;</span>HR++(+)&nbsp;glas\naanraden om het glas volledig te bedekken en de kleur Coal te vermijden. SQUID\nheeft veel minder risico op thermische breuken dan plastic folies doordat dit\neen open textiel structuur heeft die de warmte laat ontsnappen.</p>",
+      "fr": "<p style=\"margin:0in; font-family:&quot;Trebuchet MS&quot;; font-size:12.0pt\"><span style=\"color:#212121\"></span><p>Nous avons fait tester SQUID sur du verre à haut rendement et il a passé tous les tests. Nous recommandons, pour le verre HR++(+), de recouvrir complètement le verre et d’éviter la couleur Coal. SQUID présente beaucoup moins de risque de rupture thermique que les films plastiques car il s’agit d’une structure textile ouverte qui laisse échapper la chaleur.</p></p>",
+      "en": "<p style=\"margin:0in; font-family:&quot;Trebuchet MS&quot;; font-size:12.0pt\"><span style=\"color:#212121\"></span><p>We had SQUID tested on high-efficiency glass and it passed all tests. We recommend fully covering the glass and avoiding the Coal color on HR++(+) glass. SQUID has a much lower risk of thermal breakage than plastic films because it has an open textile structure that allows heat to escape.</p></p>",
+      "de": "<p style=\"margin:0in; font-family:&quot;Trebuchet MS&quot;; font-size:12.0pt\"><span style=\"color:#212121\"></span><p>Wir haben SQUID auf Hochleistungsverglasung getestet und<br>es hat alle Tests bestanden. Es ist so, dass wir bei HR++(+)-Glas<br>empfehlen, die Scheibe vollständig zu bedecken und die Farbe Coal zu vermeiden. SQUID<br>hat ein viel geringeres Risiko für thermische Brüche als Kunststofffolien, da es<br>eine offene Textilstruktur hat, die die Wärme entweichen lässt.</p></p>"
+    }
   }
 ]
