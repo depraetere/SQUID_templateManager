@@ -7,18 +7,19 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <title>Standaardantwoorden bewerken — SQUID</title>
 <style>
   :root{
-    --bg:#F5F6F4;
+    --bg:#EDEDED;
     --panel:#FFFFFF;
-    --ink:#16232B;
-    --muted:#5C6B6A;
-    --line:#DEE3E0;
-    --accent:#2D6A63;
+    --ink:#000000;
+    --muted:#5E5E5E;
+    --line:#E4E1DC;
+    --accent:#000000;
     --accent-ink:#FFFFFF;
-    --amber:#C77D2E;
-    --amber-soft:#FBEEE0;
+    --amber:#000000;
+    --amber-soft:#F2F0EC;
     --danger:#B3432B;
     --danger-soft:#F7E3DD;
     --ok:#2D6A63;
@@ -30,7 +31,7 @@
   body{
     background:var(--bg);
     color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-family:"Fira Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     line-height:1.45;
   }
   .mono{font-family:"SF Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;}
@@ -216,6 +217,24 @@
     .card-head h2{font-size:14px;}
     .title-row{flex-direction:column; align-items:flex-start;}
   }
+  /* huisstijl */
+  header{background:#000; color:#fff; border-bottom:none;}
+  header .subtitle{color:rgba(255,255,255,.75);}
+  h1{font-weight:500; display:flex; align-items:center; gap:14px;}
+  h1 img{height:34px;}
+  .btn,.copy-btn,.icon-btn,.lang-chip,.edit-input,#search,.card,.modal{border-radius:2px !important;}
+  .btn,.copy-btn{font-family:inherit; font-weight:500;}
+  header .btn-secondary{background:transparent; color:#fff; border-color:rgba(255,255,255,.4);}
+  header .btn-primary{background:#fff; color:#000; border-color:#fff;}
+  .lang-chip{background:transparent; color:#fff; border-color:rgba(255,255,255,.4);}
+  .lang-chip.active{background:#fff; color:#000; border-color:#fff;}
+  .lang-chip.add-lang{color:#fff; border-color:#fff;}
+  .nav-chip{background:transparent; color:#fff; border-color:rgba(255,255,255,.3);}
+  .nav-chip .rank{color:#fff; opacity:.6;}
+  .rank-badge{background:#F2F0EC; color:#000;}
+  .copy-btn.copied{background:#fff; color:#000; outline:2px solid #000;}
+  .gh-status.ok{background:#F2F0EC; color:#000;}
+  .edit-banner{color:#000; border-color:#000;}
 </style>
 </head>
 <body data-lang-filter="alle">
@@ -223,7 +242,7 @@
 <header>
   <div class="header-inner">
     <div class="title-row">
-      <h1>Standaardantwoorden bewerken</h1>
+      <h1><img src="icons/squid-logo-white.png" alt="SQUID">Bewerken</h1>
       <div class="header-actions">
         <a class="btn btn-secondary" href="./" style="text-decoration:none;">← Snelle weergave</a>
         <button class="btn btn-secondary" onclick="openSettings()">⚙️ GitHub</button>
