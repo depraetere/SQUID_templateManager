@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Antwoorden">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/mono-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<title>Standaardantwoorden — SQUID</title>
+<style>
+  :root{
+    /* SQUID huisstijl: zwart/wit + Chalk, Bone, Oak, Ash, Stone */
+    --bg:#EDEDED; --panel:#FFFFFF; --ink:#000000; --muted:#5E5E5E; --line:#E4E1DC;
+    --accent:#000000; --accent-soft:#F2F0EC; --amber:#000000; --amber-soft:#F2F0EC; --ash:#D0D0D0;
+    --radius:12px; --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; height:100%;}
+  body{background:var(--bg); color:var(--ink); font:16px/1.5 "Fira Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; font-weight:400;}
+  button{font:inherit; color:inherit;}
+
+  /* ---------- header ---------- */
+  header{position:sticky; top:0; z-index:30; background:var(--ink); color:#fff; padding:10px 14px 12px; padding-top:calc(10px + env(safe-area-inset-top,0px));}
+  .head-row{display:flex; align-items:center; gap:10px; max-width:1200px; margin:0 auto;}
+  .brand{font-weight:800; letter-spacing:.06em; font-size:15px;}
+  .brand span{font-weight:400; letter-spacing:0; opacity:.7; margin-left:6px;}
+  .spacer{flex:1;}
+  .lang-btn{background:#fff; color:var(--ink); border:none; border-radius:999px; padding:7px 12px 7px 14px; font-weight:700; font-size:14px; cursor:pointer; display:flex; align-items:center; gap:6px; min-height:36px;}
+  .lang-btn small{font-weight:500; color:var(--muted); font-size:13px;}
+  .lang-inline{display:none; gap:4px; flex-wrap:wrap;}
+  .lang-inline button{border:1px solid rgba(255,255,255,.25); background:transparent; color:#fff; border-radius:999px; padding:6px 11px; font-weight:700; font-size:14px; cursor:pointer; min-height:36px;}
+  .lang-inline button:hover{background:rgba(255,255,255,.12);}
+  .lang-inline button.active{background:#fff; color:var(--ink); border-color:#fff;}
+  @media (min-width:900px){ .lang-inline{display:flex;} .lang-btn{display:none;} }
+  @media (max-width:420px){ .edit-txt{display:none;} .edit-link{font-size:18px; padding:8px;} }
+  .edit-link{white-space:nowrap; color:#fff; opacity:.85; text-decoration:none; font-size:14px; padding:8px 4px;}
+  .search-row{max-width:1200px; margin:10px auto 0; position:relative;}
+  #q{width:100%; font-size:16px; padding:12px 40px 12px 40px; border-radius:var(--radius); border:none; background:#fff; color:var(--ink); outline:none;}
+  #q:focus{box-shadow:0 0 0 3px rgba(255,255,255,.35);}
+  .q-icon{position:absolute; left:13px; top:50%; transform:translateY(-50%); opacity:.5; pointer-events:none;}
+  .q-clear{position:absolute; right:6px; top:50%; transform:translateY(-50%); border:none; background:none; font-size:18px; opacity:.45; width:34px; height:34px; cursor:pointer; display:none;}
+  .has-q .q-clear{display:block;}
+  .kbd-hint{max-width:1200px; margin:6px auto 0; font-size:12.5px; opacity:.75;}
+  @media (hover:none){ .kbd-hint{display:none;} }
+
+  /* ---------- language sheet ---------- */
+  .lang-pop{position:fixed; inset:0; z-index:60; background:rgba(22,35,43,.4); display:none; align-items:flex-start; justify-content:flex-end; padding:58px 12px 12px;}
+  .lang-pop.open{display:flex;}
+  .lang-grid{background:#fff; border-radius:14px; padding:10px; display:grid; grid-template-columns:repeat(2,1fr); gap:6px; width:min(320px,100%); box-shadow:0 10px 40px rgba(0,0,0,.2);}
+  .lang-grid button{border:1px solid var(--line); background:#fff; border-radius:10px; padding:10px 12px; text-align:left; cursor:pointer; min-height:46px;}
+  .lang-grid button b{display:inline-block; width:28px;}
+  .lang-grid button.active{background:var(--accent); color:#fff; border-color:var(--accent);}
+  @media (max-width:640px){
+    .lang-pop{align-items:flex-end; padding:0;}
+    .lang-grid{width:100%; border-radius:18px 18px 0 0; padding:14px 14px calc(14px + var(--safe-b));}
+  }
+
+  /* ---------- layout ---------- */
+  .wrap{max-width:1200px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr); gap:16px; padding:14px;}
+  @media (min-width:900px){
+    .wrap{grid-template-columns:400px minmax(0,1fr); align-items:start;}
+    .detail{position:sticky; top:150px; max-height:calc(100vh - 166px); overflow:auto;}
+  }
+
+  /* ---------- list ---------- */
+  .section-title{font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:6px 4px 8px;}
+  .list{background:var(--panel); border-radius:var(--radius); overflow:hidden; border:1px solid var(--line); margin-bottom:16px;}
+  .row{display:flex; align-items:center; gap:8px; padding:4px 6px 4px 12px; border-top:1px solid var(--line); min-height:58px; cursor:pointer;}
+  .row:first-child{border-top:none;}
+  .row:hover{background:#FAFBFA;}
+  .row.sel{background:var(--accent-soft);}
+  .row-main{flex:1 1 auto; min-width:0; overflow:hidden; padding:8px 0;}
+  .row-title{font-weight:600; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere;}
+  .row-sub{font-size:14px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .badge{font-size:11.5px; font-weight:700; color:var(--amber); background:var(--amber-soft); padding:2px 6px; border-radius:5px; margin-left:6px; vertical-align:1px;}
+  .row-btns{display:flex; gap:6px; flex:0 0 auto;}
+  .copy-quick{flex:0 0 auto; width:58px; height:54px; border-radius:10px; border:none; background:var(--accent); color:#fff; font-size:17px; line-height:1; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;}
+  .copy-quick small{font-size:12px; font-weight:700; letter-spacing:.01em;}
+  .copy-quick.subj{width:86px; background:#fff; color:var(--accent); border:1.5px solid var(--accent);}
+  .copy-quick.subj.done{color:#fff;}
+  .copy-quick:active{transform:scale(.95);}
+  .copy-quick.done{background:var(--amber);}
+  .empty{padding:30px 16px; text-align:center; color:var(--muted);}
+  .status{font-size:14px; color:var(--muted); margin:0 4px 10px;}
+
+  /* ---------- detail ---------- */
+  .detail{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); display:none;}
+  .detail.has{display:block;}
+  .d-head{padding:14px 16px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:10px;}
+  .d-back{display:none; border:none; background:none; font-size:22px; padding:4px 8px 4px 0; cursor:pointer;}
+  .d-title{font-weight:700; font-size:16px; flex:1;}
+  .d-subject{padding:12px 16px; border-bottom:1px solid var(--line); display:flex; gap:10px; align-items:center;}
+  .d-subject div{flex:1; font-size:15px;} .d-subject b{color:var(--muted); font-weight:600;}
+  .d-body{padding:16px; font-family:Georgia,"Times New Roman",serif; font-size:16px; overflow-x:auto;}
+  .d-body img{max-width:100%; height:auto;} .d-body table{max-width:100%;}
+  /* voorvertoning: brede e-mailtabellen laten meekrimpen (enkel op het scherm, niet in de kopie) */
+  .d-body table, .d-body th, .d-body td{width:auto !important; table-layout:auto !important;}
+  .d-body table[width]{width:100% !important;}
+  .d-body mark{background:#FFE58A; border-radius:3px; padding:0 2px;}
+  .d-note{margin:12px 16px 0; padding:8px 12px; background:var(--amber-soft); border-radius:8px; font-size:14px;}
+  .d-actions{display:flex; gap:8px; padding:12px 16px; border-top:1px solid var(--line); background:#FAFBFA; position:sticky; bottom:0;}
+  .btn{flex:1; border:none; border-radius:10px; min-height:50px; font-weight:700; cursor:pointer; font-size:16px;}
+  .btn-primary{background:var(--accent); color:#fff;}
+  .btn-ghost{background:#fff; border:1px solid var(--line);}
+  .btn.done{background:var(--amber); color:#fff; border-color:var(--amber);}
+  .mini{border:1px solid var(--line); background:#fff; border-radius:8px; min-width:44px; min-height:36px; cursor:pointer;}
+
+  @media (max-width:899px){
+    .detail.has{position:fixed; inset:0; z-index:50; border-radius:0; border:none; overflow:auto; display:flex; flex-direction:column; padding-top:env(safe-area-inset-top,0px);}
+    .detail .d-body{flex:1;}
+    .d-back{display:block;}
+    .d-actions{padding-bottom:calc(12px + var(--safe-b));}
+    body.detail-open{overflow:hidden;}
+  }
+
+  .toast{position:fixed; left:50%; bottom:calc(24px + var(--safe-b)); transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff; padding:11px 18px; border-radius:999px; font-size:15px; white-space:nowrap; opacity:0; transition:.2s; z-index:80; pointer-events:none;}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  /* ---------- huisstijl-overrides ---------- */
+  header{padding:18px 20px 16px; padding-top:calc(18px + env(safe-area-inset-top,0px));}
+  .brand{display:flex; align-items:center; gap:16px;}
+  .brand .logo{height:40px; width:auto; display:block;}
+  .brand-sub{font-weight:300; font-size:17px; letter-spacing:.01em; padding-left:16px; border-left:1px solid rgba(255,255,255,.35); opacity:.9;}
+  #q{border-radius:4px; font-family:inherit; font-weight:300; font-size:17px;}
+  .lang-btn,.lang-inline button{border-radius:2px; font-family:inherit; font-weight:500; letter-spacing:.04em;}
+  .lang-inline button{border-color:rgba(255,255,255,.35);}
+  .list,.detail{border-radius:4px; border-color:var(--line);}
+  .section-title{font-weight:500; letter-spacing:.12em; color:#000;}
+  .row-title{font-weight:500;}
+  .row.sel{background:var(--accent-soft); box-shadow:inset 3px 0 0 #000;}
+  .copy-quick{border-radius:2px; font-family:inherit;}
+  .copy-quick small{font-weight:500; letter-spacing:.02em;}
+  .copy-quick.subj{border:1px solid #000; color:#000;}
+  .copy-quick.done,.btn.done{background:#fff !important; color:#000 !important; outline:2px solid #000; outline-offset:-2px;}
+  .copy-quick.done::after{content:"✓"; font-size:14px;}
+  .btn{border-radius:2px; font-family:inherit; font-weight:500; letter-spacing:.02em;}
+  .btn-ghost{border:1px solid #000;}
+  .d-title{font-weight:500;}
+  .d-note{border-radius:2px; border-left:3px solid #000;}
+  .d-body{font-family:"Trebuchet MS",Helvetica,sans-serif;}
+  .d-body mark{background:#E4E1DC; color:#000; border-bottom:2px solid #000; border-radius:0;}
+  .badge{background:#000; color:#fff; border-radius:2px;}
+  .toast{border-radius:2px; background:#000; font-weight:400;}
+  .lang-grid,.lang-grid button{border-radius:2px;}
+  .lang-grid button.active{background:#000; border-color:#000;}
+  .kbd-hint{font-weight:300;}
+  @media (max-width:640px){ .brand .logo{height:32px;} .brand-sub{display:none;} .lang-grid{border-radius:0;} }
+  @media (min-width:900px){ .detail{top:170px; max-height:calc(100vh - 186px);} }
+  .q-icon{display:flex; color:#000; opacity:.55;}
+  .edit-link{display:inline-flex; align-items:center; gap:6px;}
+  .copy-quick svg{display:block;}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-row">
+    <div class="brand"><img src="icons/squid-logo-white.png" alt="SQUID Textile window film" class="logo"><span class="brand-sub">Standaardantwoorden</span></div>
+    <div class="spacer"></div>
+    <div class="lang-inline" id="langInline" role="group" aria-label="Taal"></div>
+    <a class="edit-link" href="bewerken.html" title="Sjablonen bewerken of toevoegen"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg><span class="edit-txt"> Bewerken</span></a>
+    <button class="lang-btn" id="langBtn" aria-haspopup="true"><span id="langCode">EN</span> <small id="langName">English</small> ▾</button>
+  </div>
+  <div class="search-row" id="searchRow">
+    <span class="q-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span>
+    <input id="q" type="search" placeholder="Zoek… (stalen, HR++, privacy, factuur)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    <button class="q-clear" id="qClear" aria-label="Wis zoekopdracht">✕</button>
+  </div>
+  <div class="kbd-hint">Sneltoetsen: <b>/</b> zoeken · <b>↑ ↓</b> kiezen · <b>Enter</b> tekst kopiëren · <b>Shift+Enter</b> onderwerp kopiëren · <b>Esc</b> wissen</div>
+</header>
+
+<div class="lang-pop" id="langPop"><div class="lang-grid" id="langGrid"></div></div>
+
+<div class="wrap">
+  <div>
+    <div class="status" id="status">Laden…</div>
+    <div id="lists"></div>
+  </div>
+  <section class="detail" id="detail" aria-live="polite"></section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SRC = {owner:'depraetere', repo:'SQUID_templateManager', path:'templates.json', branch:'main'};
+const LANG_NAMES = {nl:"Nederlands", fr:"Français", en:"English", de:"Deutsch", pl:"Polski", es:"Español", sv:"Svenska", da:"Dansk", it:"Italiano", pt:"Português", no:"Norsk", fi:"Suomi", cs:"Čeština", sk:"Slovenčina", hu:"Magyar", ro:"Română"};
+const LANG_KEY='std_lang_filter_v1', USE_KEY='std_usage_v1', CACHE_KEY='std_cache_v1';
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+let templates = [], languages = [], selId = null, visible = [];
+let lang = store.get(LANG_KEY, 'en'); if(lang==='alle') lang='en';
+let usage = store.get(USE_KEY, {});
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const plain = html => { const d=document.createElement('div'); d.innerHTML=html||''; return (d.textContent||'').replace(/\s+/g,' ').trim(); };
+const langName = c => LANG_NAMES[c] || c.toUpperCase();
+const hasLang = (t,l) => !!plain(t.body[l]);
+
+// ---------- data ----------
+function setData(arr){
+  templates = arr.filter(t => t && t.body);
+  const set = new Set();
+  templates.forEach(t => { Object.keys(t.body).forEach(k => set.add(k)); t._head = norm([t.title, t.tag].join(' ')); t._hay = norm([t.title, t.tag, ...Object.values(t.subject||{}), ...Object.values(t.body).map(plain)].join(' ')); });
+  languages = [...set];
+  if(!languages.includes(lang)) lang = languages.includes('en') ? 'en' : languages[0];
+  renderLangs(); render();
+  if(!selId && window.innerWidth >= 900 && templates[0]) select(templates[0].id, false);
+}
+async function load(){
+  const cached = store.get(CACHE_KEY, null);
+  if(cached){ setData(cached); $('status').textContent = ''; }
+  try{
+    const r = await fetch(`https://api.github.com/repos/${SRC.owner}/${SRC.repo}/contents/${SRC.path}?ref=${SRC.branch}`, {headers:{Accept:'application/vnd.github.raw+json'}, cache:'no-store'});
+    if(!r.ok) throw new Error(r.status);
+    const data = await r.json();
+    store.set(CACHE_KEY, data); setData(data);
+    $('status').textContent = '';
+  }catch(e){
+    try{
+      const r2 = await fetch(`https://raw.githubusercontent.com/${SRC.owner}/${SRC.repo}/${SRC.branch}/${SRC.path}`, {cache:'no-store'});
+      const data = await r2.json(); store.set(CACHE_KEY, data); setData(data); $('status').textContent='';
+    }catch(e2){
+      $('status').textContent = cached ? 'Offline — laatst bewaarde versie getoond.' : 'Kon de antwoorden niet laden. Controleer je verbinding.';
+    }
+  }
+}
+
+// ---------- language ----------
+function renderLangs(){
+  $('langCode').textContent = lang.toUpperCase();
+  $('langName').textContent = langName(lang);
+  $('langInline').innerHTML = languages.map(l => `<button data-l="${l}" class="${l===lang?'active':''}" title="${esc(langName(l))}">${l.toUpperCase()}</button>`).join('');
+  $('langGrid').innerHTML = languages.map(l => `<button data-l="${l}" class="${l===lang?'active':''}"><b>${l.toUpperCase()}</b>${esc(langName(l))}</button>`).join('');
+}
+function setLang(l){ lang = l; store.set(LANG_KEY, lang); renderLangs(); render(); }
+$('langInline').onclick = e => { const b = e.target.closest('button[data-l]'); if(b) setLang(b.dataset.l); };
+$('langBtn').onclick = () => $('langPop').classList.add('open');
+$('langPop').onclick = e => {
+  const b = e.target.closest('button[data-l]');
+  if(b) setLang(b.dataset.l);
+  $('langPop').classList.remove('open');
+};
+
+// ---------- list ----------
+function rowHtml(t){
+  const missing = !hasLang(t, lang);
+  return `<div class="row ${t.id===selId?'sel':''}" data-id="${t.id}">
+    <div class="row-main">
+      <div class="row-title">${esc(t.title)}${missing?'<span class="badge">EN</span>':''}</div>
+      <div class="row-sub">${esc((t.subject&&(t.subject[lang]||t.subject.en))||t.tag||'')}</div>
+    </div>
+    <div class="row-btns">
+      <button class="copy-quick subj" data-copysubj="${t.id}" aria-label="Kopieer onderwerp" title="Kopieer onderwerp (${lang.toUpperCase()})"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 6 9-6"/></svg><small>Onderwerp</small></button>
+      <button class="copy-quick" data-copy="${t.id}" aria-label="Kopieer tekst" title="Kopieer tekst (${lang.toUpperCase()})"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><small>Tekst</small></button>
+    </div>
+  </div>`;
+}
+function render(){
+  const q = norm($('q').value.trim());
+  $('searchRow').classList.toggle('has-q', !!q);
+  const terms = q.split(/\s+/).filter(Boolean);
+  const match = t => terms.every(w => t._hay.includes(w));
+  // treffers in titel/categorie eerst, daarna treffers in de tekst
+  const all = templates.filter(match).map((t,i) => [t, terms.every(w => t._head.includes(w)) ? 0 : 1, i])
+    .sort((a,b) => a[1]-b[1] || a[2]-b[2]).map(x => x[0]);
+  let html = '';
+  if(!q){
+    const top = templates.filter(t => usage[t.id]).sort((a,b) => usage[b.id]-usage[a.id]).slice(0,4);
+    if(top.length) html += `<div class="section-title">Meest gebruikt</div><div class="list">${top.map(rowHtml).join('')}</div>`;
+    html += `<div class="section-title">Alle antwoorden (${all.length})</div>`;
+  } else {
+    html += `<div class="section-title">${all.length} resultaat${all.length===1?'':'en'}</div>`;
+  }
+  html += all.length ? `<div class="list">${all.map(rowHtml).join('')}</div>` : `<div class="list"><div class="empty">Niets gevonden. Probeer een ander woord.</div></div>`;
+  $('lists').innerHTML = html;
+  visible = all.map(t => t.id);
+  if(selId) renderDetail(selId, false);
+}
+$('q').addEventListener('input', () => { if(window.innerWidth >= 900 && $('q').value && visible.length){ selId = null; } render(); if(window.innerWidth>=900 && $('q').value && visible[0]) select(visible[0], false); });
+$('qClear').onclick = () => { $('q').value=''; render(); $('q').focus(); };
+
+$('lists').addEventListener('click', e => {
+  const cs = e.target.closest('[data-copysubj]');
+  if(cs){ e.stopPropagation(); copySubject(cs.dataset.copysubj, cs); return; }
+  const c = e.target.closest('[data-copy]');
+  if(c){ e.stopPropagation(); copyBody(c.dataset.copy, c); return; }
+  const r = e.target.closest('.row');
+  if(r) select(r.dataset.id, true);
+});
+
+// ---------- detail ----------
+function select(id, open){
+  selId = id;
+  document.querySelectorAll('.row').forEach(r => r.classList.toggle('sel', r.dataset.id===id));
+  renderDetail(id, open);
+}
+function highlight(html){
+  // markeer plaatshouders zoals [Naam] en XXXXXXX enkel in de voorvertoning
+  return html.replace(/(>[^<]*)/g, seg => seg.replace(/(\[[^\]<>]{1,40}\]|X{4,})/g, '<mark>$1</mark>'));
+}
+function renderDetail(id, open){
+  const t = templates.find(x => x.id===id); const d = $('detail');
+  if(!t){ d.classList.remove('has'); return; }
+  const l = hasLang(t, lang) ? lang : 'en';
+  d.innerHTML = `
+    <div class="d-head"><button class="d-back" id="dBack" aria-label="Terug">‹</button><div class="d-title">${esc(t.title)}</div></div>
+    ${l!==lang ? `<div class="d-note">Nog niet vertaald naar ${esc(langName(lang))} — je ziet de Engelse versie.</div>`:''}
+    <div class="d-subject"><div><b>Onderwerp:</b> ${esc((t.subject||{})[l]||'')}</div></div>
+    <div class="d-body">${highlight(t.body[l]||'')}</div>
+    <div class="d-actions">
+      <button class="btn btn-ghost" id="cpSubj">Kopieer onderwerp</button>
+      <button class="btn btn-primary" id="cpBody">Kopieer tekst</button>
+    </div>`;
+  d.classList.add('has');
+  $('cpBody').onclick = e => copyBody(id, e.currentTarget);
+  $('cpSubj').onclick = e => copySubject(id, e.currentTarget);
+  $('dBack').onclick = closeDetail;
+  if(open && window.innerWidth < 900){ document.body.classList.add('detail-open'); d.scrollTop = 0; history.pushState({d:1}, ''); }
+}
+function closeDetail(){
+  if(window.innerWidth < 900){ $('detail').classList.remove('has'); document.body.classList.remove('detail-open'); selId=null; render(); }
+}
+window.addEventListener('popstate', () => { if(document.body.classList.contains('detail-open')) closeDetail(); });
+
+// ---------- copy ----------
+async function copyHtml(html){
+  const text = plain(html.replace(/<br\s*\/?>/gi,'\n').replace(/<\/p>/gi,'\n\n'));
+  try{
+    if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write){
+      await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]);
+      return true;
+    }
+  }catch(e){}
+  // fallback: selectie kopiëren (werkt ook op oudere iOS)
+  const box = document.createElement('div'); box.contentEditable='true'; box.style.cssText='position:fixed;left:-9999px;top:0;';
+  box.innerHTML = html; document.body.appendChild(box);
+  const range = document.createRange(); range.selectNodeContents(box);
+  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+  let ok=false; try{ ok = document.execCommand('copy'); }catch(e){}
+  sel.removeAllRanges(); box.remove(); return ok;
+}
+function countUse(id){ usage[id] = (usage[id]||0)+1; store.set(USE_KEY, usage); }
+async function copyBody(id, btn){
+  const t = templates.find(x => x.id===id); if(!t) return;
+  const l = hasLang(t, lang) ? lang : 'en';
+  const ok = await copyHtml(t.body[l]||'');
+  feedback(btn, ok, ok ? `✓ Tekst gekopieerd (${l.toUpperCase()}) — plak in Outlook` : 'Kopiëren mislukt');
+  if(ok) countUse(id);
+}
+async function copySubject(id, btn){
+  const t = templates.find(x => x.id===id); if(!t) return;
+  const l = hasLang(t, lang) ? lang : 'en';
+  const text = (t.subject||{})[l]||'';
+  let ok = true;
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){
+    const ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;left:-9999px;top:0;';
+    document.body.appendChild(ta); ta.select(); try{ ok=document.execCommand('copy'); }catch(e2){ ok=false; } ta.remove();
+  }
+  feedback(btn, ok, ok ? `✓ Onderwerp gekopieerd (${l.toUpperCase()})` : 'Kopiëren mislukt');
+}
+let toastTimer;
+function feedback(btn, ok, msg){
+  if(btn){ btn.classList.add('done'); setTimeout(()=>btn.classList.remove('done'), 1200); }
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove('show'), 1800);
+}
+
+// ---------- keyboard ----------
+document.addEventListener('keydown', e => {
+  const inSearch = document.activeElement === $('q');
+  if(e.key==='/' && !inSearch){ e.preventDefault(); $('q').focus(); $('q').select(); return; }
+  if(e.key==='Escape'){
+    if($('langPop').classList.contains('open')) return $('langPop').classList.remove('open');
+    if(document.body.classList.contains('detail-open')) return history.back();
+    $('q').value=''; render(); $('q').focus(); return;
+  }
+  if(e.key==='ArrowDown' || e.key==='ArrowUp'){
+    if(!visible.length) return; e.preventDefault();
+    let i = visible.indexOf(selId);
+    i = e.key==='ArrowDown' ? Math.min(visible.length-1, i+1) : Math.max(0, i-1);
+    select(visible[i], false);
+    const row = document.querySelector(`.list:last-child .row[data-id="${visible[i]}"]`) || document.querySelector(`.row[data-id="${visible[i]}"]`);
+    if(row) row.scrollIntoView({block:'nearest'});
+    return;
+  }
+  if(e.key==='Enter' && (inSearch || document.activeElement===document.body)){
+    const id = selId || visible[0]; if(!id) return; e.preventDefault();
+    if(!selId) select(id, false);
+    e.shiftKey ? copySubject(id, document.getElementById('cpSubj')) : copyBody(id, document.getElementById('cpBody'));
+  }
+});
+
+load();
+</script>
+</body>
+</html>
