@@ -80,6 +80,11 @@
     cursor:pointer; user-select:none;
   }
   .lang-chip.active{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+  .lang-chip.add-lang{border-style:dashed; color:var(--amber); border-color:var(--amber); display:none;}
+  body.edit-mode .lang-chip.add-lang{display:inline-block;}
+  .lang-chip .rm-lang{margin-left:6px; opacity:.7; display:none;}
+  body.edit-mode .lang-chip .rm-lang{display:inline;}
+  .missing-lang{font-size:13px; color:var(--muted); font-style:italic;}
 
   .nav-row{
     display:flex; gap:8px; overflow-x:auto; margin-top:10px; padding-bottom:2px;
@@ -235,13 +240,7 @@
       <input id="search" type="text" placeholder="Zoek op onderwerp… (bv. levering, factuur, verlof)" autocomplete="off">
     </div>
 
-    <div class="lang-filter" id="langFilter">
-      <span class="lang-chip active" data-lang="alle">Alle talen</span>
-      <span class="lang-chip" data-lang="nl">NL</span>
-      <span class="lang-chip" data-lang="fr">FR</span>
-      <span class="lang-chip" data-lang="en">EN</span>
-      <span class="lang-chip" data-lang="de">DE</span>
-    </div>
+    <div class="lang-filter" id="langFilter"></div>
 
     <nav class="nav-row" id="navRow"></nav>
   </div>
@@ -263,7 +262,7 @@
 <div class="modal-overlay" id="settingsModal">
   <div class="modal">
     <h3>GitHub-koppeling</h3>
-    <p class="modal-hint">Nodig om templates te lezen en op te slaan vanuit jullie repository. De token wordt enkel in jouw eigen browser bewaard (localStorage) — nooit verstuurd naar iemand anders dan GitHub zelf.</p>
+    <p class="modal-hint">Lezen werkt zonder instellingen. Een token is enkel nodig om wijzigingen op te slaan. De token wordt enkel in jouw eigen browser bewaard (localStorage) — nooit verstuurd naar iemand anders dan GitHub zelf.</p>
     <label>Gebruikersnaam of organisatie</label>
     <input id="cfgOwner" placeholder="bv. jouw-bedrijf">
     <label>Repository-naam</label>
@@ -471,7 +470,70 @@ let templates = [
 </script>
 
 <script id="appLogic">
-const LANG_NAMES = {nl:"Nederlands", fr:"Français", en:"English", de:"Deutsch"};
+// Bekende talen (code -> naam). Een taal toevoegen kan ook via de knop "+ Taal" in bewerkmodus.
+const KNOWN_LANGS = {
+  nl:"Nederlands", fr:"Français", en:"English", de:"Deutsch", pl:"Polski", es:"Español",
+  it:"Italiano", pt:"Português", da:"Dansk", sv:"Svenska", no:"Norsk", fi:"Suomi",
+  cs:"Čeština", sk:"Slovenčina", hu:"Magyar", ro:"Română", hr:"Hrvatski", sl:"Slovenščina",
+  el:"Ελληνικά", lt:"Lietuvių", lv:"Latviešu", et:"Eesti", bg:"Български", tr:"Türkçe"
+};
+// Standaard getoonde talen; extra talen uit templates.json worden automatisch toegevoegd.
+const DEFAULT_LANGS = ['nl','fr','en','de','pl','es'];
+let languages = DEFAULT_LANGS.slice();
+const LANG_PREF_KEY = 'std_lang_filter_v1';
+const DEFAULT_GH = {owner:'depraetere', repo:'SQUID_templateManager', path:'templates.json', branch:'main', token:''};
+
+function langName(code){ return KNOWN_LANGS[code] || code.toUpperCase(); }
+
+// Zorgt dat elke taal die in een template voorkomt ook in de lijst staat,
+// en dat elke template voor elke taal een (eventueel leeg) veld heeft.
+function syncLanguages(){
+  templates.forEach(t => {
+    t.subject = t.subject || {}; t.body = t.body || {};
+    Object.keys(t.body).concat(Object.keys(t.subject)).forEach(code => {
+      if(!languages.includes(code)) languages.push(code);
+    });
+  });
+  templates.forEach(t => languages.forEach(code => {
+    if(t.subject[code] === undefined) t.subject[code] = '';
+    if(t.body[code] === undefined) t.body[code] = '';
+  }));
+}
+
+function renderLangFilter(){
+  const active = document.body.dataset.langFilter || 'alle';
+  const el = document.getElementById('langFilter');
+  el.innerHTML =
+    `<span class="lang-chip ${active==='alle'?'active':''}" data-lang="alle">Alle talen</span>` +
+    languages.map(code => `<span class="lang-chip ${active===code?'active':''}" data-lang="${code}" title="${escAttr(langName(code))}">${code.toUpperCase()}<span class="rm-lang" title="Taal verwijderen" data-rm="${code}">✕</span></span>`).join('') +
+    `<span class="lang-chip add-lang" data-add="1">+ Taal</span>`;
+}
+
+function addLanguage(){
+  let code = prompt('Taalcode van de nieuwe taal (2 letters), bv. pl, es, it, pt, sv:');
+  if(!code) return;
+  code = code.trim().toLowerCase();
+  if(!/^[a-z]{2,3}(-[a-z]{2})?$/.test(code)){ alert('Gebruik een taalcode van 2 letters, bv. "it".'); return; }
+  if(languages.includes(code)){ alert('Deze taal bestaat al.'); return; }
+  languages.push(code);
+  syncLanguages();
+  document.body.dataset.langFilter = code;
+  try{ localStorage.setItem(LANG_PREF_KEY, code); }catch(e){}
+  render();
+  setStatusBanner(`Taal ${langName(code)} toegevoegd. Vul de vertalingen in via ✏️ en klik daarna op "Opslaan naar GitHub".`, 'warn');
+}
+
+function removeLanguage(code){
+  const filled = templates.filter(t => (t.body[code]||'').trim() || (t.subject[code]||'').trim()).length;
+  const msg = filled
+    ? `Taal ${langName(code)} verwijderen? ${filled} template(s) hebben al tekst in deze taal; die tekst gaat verloren na "Opslaan naar GitHub".`
+    : `Taal ${langName(code)} verwijderen?`;
+  if(!confirm(msg)) return;
+  languages = languages.filter(c => c !== code);
+  templates.forEach(t => { delete t.body[code]; delete t.subject[code]; });
+  if(document.body.dataset.langFilter === code) document.body.dataset.langFilter = 'alle';
+  render();
+}
 const catalogEl = document.getElementById('catalog');
 const navRow = document.getElementById('navRow');
 const emptyState = document.getElementById('emptyState');
@@ -490,6 +552,7 @@ function ensureIds(){
 
 // ---------------- rendering ----------------
 function render(){
+  renderLangFilter();
   renderNav();
   renderCatalog();
   applyFilters();
@@ -521,9 +584,13 @@ function renderViewCard(t, idx, total){
           <button class="icon-btn" title="Verwijderen" onclick="deleteTemplate('${t.id}')">🗑️</button>
         </div>
       </div>
-      ${Object.keys(LANG_NAMES).map(lang => `
+      ${languages.map(lang => !(t.body[lang]||'').trim() ? `
         <div class="lang-block" data-lang="${lang}">
-          <div class="lang-label"><span class="lang-tag">${LANG_NAMES[lang]}</span></div>
+          <div class="lang-label"><span class="lang-tag">${escapeHtml(langName(lang))}</span></div>
+          <div class="missing-lang">Nog niet vertaald${editMode ? ' — klik op ✏️ om de tekst toe te voegen.' : '.'}</div>
+        </div>` : `
+        <div class="lang-block" data-lang="${lang}">
+          <div class="lang-label"><span class="lang-tag">${escapeHtml(langName(lang))}</span></div>
           <div class="subject-row">
             <span class="subject-text"><b>Onderwerp:</b> ${escapeHtml(t.subject[lang]||'')}</span>
             <button class="icon-btn" title="Kopieer onderwerp" onclick="copySubject(this, '${t.id}', '${lang}')">⧉</button>
@@ -545,10 +612,10 @@ function renderEditCard(t){
         <input class="edit-input title-input" id="f-title-${t.id}" value="${escAttr(t.title)}" placeholder="Titel van de template">
         <input class="edit-input" style="max-width:160px;" id="f-tag-${t.id}" value="${escAttr(t.tag)}" placeholder="Categorie-label">
       </div>
-      ${Object.keys(LANG_NAMES).map(lang => `
+      ${languages.map(lang => `
         <div class="lang-block">
-          <div class="lang-label"><span class="lang-tag">${LANG_NAMES[lang]}</span></div>
-          <input class="edit-input" id="f-subject-${t.id}-${lang}" value="${escAttr(t.subject[lang]||'')}" placeholder="Onderwerp (${LANG_NAMES[lang]})">
+          <div class="lang-label"><span class="lang-tag">${escapeHtml(langName(lang))}</span></div>
+          <input class="edit-input" id="f-subject-${t.id}-${lang}" value="${escAttr(t.subject[lang]||'')}" placeholder="Onderwerp (${escAttr(langName(lang))})">
           <div class="edit-body" id="f-body-${t.id}-${lang}" contenteditable="true" data-placeholder="Plak hier de tekst uit Outlook/Word…">${t.body[lang]||''}</div>
         </div>
       `).join('')}
@@ -579,7 +646,7 @@ function saveEdit(id){
   const title = document.getElementById(`f-title-${id}`).value.trim() || 'Naamloze template';
   const tag = document.getElementById(`f-tag-${id}`).value.trim();
   const subject = {}, body = {};
-  Object.keys(LANG_NAMES).forEach(lang => {
+  languages.forEach(lang => {
     subject[lang] = document.getElementById(`f-subject-${id}-${lang}`).value.trim();
     body[lang] = document.getElementById(`f-body-${id}-${lang}`).innerHTML.trim();
   });
@@ -600,8 +667,8 @@ function addNewTemplate(){
   const newId = 'tpl_' + Math.random().toString(36).slice(2,9);
   templates.push({
     id:newId, tag:'', title:'Nieuwe template',
-    subject:{nl:'',fr:'',en:'',de:''},
-    body:{nl:'',fr:'',en:'',de:''}
+    subject:Object.fromEntries(languages.map(l => [l,''])),
+    body:Object.fromEntries(languages.map(l => [l,'']))
   });
   editingIds.add(newId);
   render();
@@ -822,18 +889,24 @@ function applyFilters(){
 document.getElementById('search').addEventListener('input', applyFilters);
 
 document.getElementById('langFilter').addEventListener('click', (e) => {
+  const rm = e.target.closest('.rm-lang');
+  if(rm){ e.stopPropagation(); removeLanguage(rm.dataset.rm); return; }
   const chip = e.target.closest('.lang-chip');
   if(!chip) return;
+  if(chip.dataset.add){ addLanguage(); return; }
   document.querySelectorAll('.lang-chip').forEach(c => c.classList.remove('active'));
   chip.classList.add('active');
   document.body.dataset.langFilter = chip.dataset.lang;
+  try{ localStorage.setItem(LANG_PREF_KEY, chip.dataset.lang); }catch(e){}
   applyFilters();
 });
 
 // ---------------- GitHub settings modal ----------------
 function getGhSettings(){
-  try{ return JSON.parse(localStorage.getItem(GH_KEY) || 'null'); }
-  catch(e){ return null; }
+  let s = null;
+  try{ s = JSON.parse(localStorage.getItem(GH_KEY) || 'null'); }catch(e){ s = null; }
+  // Zonder eigen instellingen: lees rechtstreeks uit de (publieke) SQUID-repository.
+  return Object.assign({}, DEFAULT_GH, s || {});
 }
 function setGhSettings(obj){ localStorage.setItem(GH_KEY, JSON.stringify(obj)); }
 
@@ -900,10 +973,11 @@ async function reloadFromGithub(){
     if(Array.isArray(parsed) && parsed.length){
       templates = parsed;
       ensureIds();
+      syncLanguages();
       editingIds.clear();
       render();
     }
-    setStatusBanner('Verbonden — laatste versie van GitHub geladen.', 'ok');
+    setStatusBanner(s.token ? 'Verbonden — laatste versie van GitHub geladen.' : 'Laatste versie geladen. (Om wijzigingen op te slaan heb je een GitHub-token nodig via ⚙️ GitHub.)', 'ok');
   }catch(e){
     setStatusBanner('Kon niet verbinden met GitHub: ' + e.message, 'error');
   }
@@ -919,6 +993,7 @@ async function saveToGithub(){
   setStatusBanner('Bezig met opslaan naar GitHub…', 'info');
   try{
     const url = `https://api.github.com/repos/${s.owner}/${s.repo}/contents/${encodeURIComponent(s.path)}`;
+    syncLanguages();
     const body = {
       message: 'Update standaardantwoorden (' + new Date().toISOString() + ')',
       content: utf8ToBase64(JSON.stringify(templates, null, 2)),
@@ -935,7 +1010,9 @@ async function saveToGithub(){
       return;
     }
     if(!res.ok){
-      setStatusBanner('Opslaan mislukt (fout ' + res.status + '). Controleer of je token schrijfrechten heeft op deze repository.', 'error');
+      setStatusBanner(res.status === 401
+        ? 'Opslaan mislukt: je GitHub-token is verlopen of ongeldig. Maak een nieuw token aan en vul het in via ⚙️ GitHub.'
+        : 'Opslaan mislukt (fout ' + res.status + '). Controleer of je token schrijfrechten heeft op deze repository.', 'error');
       return;
     }
     const data = await res.json();
@@ -947,9 +1024,15 @@ async function saveToGithub(){
 }
 
 // ---------------- init ----------------
+try{
+  const pref = localStorage.getItem(LANG_PREF_KEY);
+  if(pref) document.body.dataset.langFilter = pref;
+}catch(e){}
 ensureIds();
+syncLanguages();
+if(document.body.dataset.langFilter !== 'alle' && !languages.includes(document.body.dataset.langFilter)) document.body.dataset.langFilter = 'alle';
 render();
-if(getGhSettings()) reloadFromGithub();
+reloadFromGithub();
 </script>
 </body>
 </html>
