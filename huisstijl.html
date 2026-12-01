@@ -155,6 +155,24 @@
   .q-icon{display:flex; color:#000; opacity:.55;}
   .edit-link{display:inline-flex; align-items:center; gap:6px;}
   .copy-quick svg{display:block;}
+  /* compacte gesegmenteerde kopieerknop */
+  .row-btns.seg{gap:0; border:1.5px solid #000; border-radius:999px; overflow:hidden; flex:0 0 auto;}
+  .seg .copy-quick, .seg .copy-quick.subj{width:50px; height:44px; border:none; border-radius:0; outline:none; position:relative; flex-direction:row; transition:background .15s, color .15s;}
+  .seg .copy-quick.subj{background:#fff; color:#000;}
+  .seg .copy-quick:not(.subj){background:#000; color:#fff;}
+  .seg .copy-quick:hover{filter:none;} .seg .copy-quick.subj:hover{background:#F2F0EC;} .seg .copy-quick:not(.subj):hover{background:#222;}
+  .seg .copy-quick .ok{display:none;}
+  .seg .copy-quick.done{outline:none !important;}
+  .seg .copy-quick.done .ic{display:none;} .seg .copy-quick.done .ok{display:block;}
+  .seg .copy-quick.done::after{content:none;}
+  .seg .copy-quick.subj.done{background:#000 !important; color:#fff !important;}
+  .seg .copy-quick:not(.subj).done{background:#fff !important; color:#000 !important;}
+  .seg span{display:flex;}
+  .section-title{display:flex; align-items:center; gap:10px;}
+  .legend{margin-left:auto; display:flex; gap:12px; text-transform:none; letter-spacing:0; font-weight:400; color:var(--muted); font-size:13px;}
+  .lg{display:flex; align-items:center; gap:5px;}
+  .lg i{display:inline-flex; width:22px; height:22px; align-items:center; justify-content:center; border:1.5px solid #000; border-radius:999px; font-style:normal;}
+  .lg-b{background:#000; color:#fff;} .lg-s{background:#fff; color:#000;}
 </style>
 </head>
 <body>
@@ -251,6 +269,7 @@ $('langPop').onclick = e => {
 };
 
 // ---------- list ----------
+const LEGEND = `<span class="legend"><span class="lg"><i class="lg-s"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14"/><path d="M12 6v12"/><path d="M9 18h6"/></svg></i>onderwerp</span><span class="lg"><i class="lg-b"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 10.5h16"/><path d="M4 15h16"/><path d="M4 19.5h9"/></svg></i>tekst</span></span>`;
 function rowHtml(t){
   const missing = !hasLang(t, lang);
   return `<div class="row ${t.id===selId?'sel':''}" data-id="${t.id}">
@@ -258,9 +277,9 @@ function rowHtml(t){
       <div class="row-title">${esc(t.title)}${missing?'<span class="badge">EN</span>':''}</div>
       <div class="row-sub">${esc((t.subject&&(t.subject[lang]||t.subject.en))||t.tag||'')}</div>
     </div>
-    <div class="row-btns">
-      <button class="copy-quick subj" data-copysubj="${t.id}" aria-label="Kopieer onderwerp" title="Kopieer onderwerp (${lang.toUpperCase()})"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 6 9-6"/></svg><small>Onderwerp</small></button>
-      <button class="copy-quick" data-copy="${t.id}" aria-label="Kopieer tekst" title="Kopieer tekst (${lang.toUpperCase()})"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg><small>Tekst</small></button>
+    <div class="row-btns seg">
+      <button class="copy-quick subj" data-copysubj="${t.id}" aria-label="Kopieer onderwerp" title="Kopieer onderwerp (${lang.toUpperCase()})"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h14"/><path d="M12 6v12"/><path d="M9 18h6"/></svg></span><span class="ok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
+      <button class="copy-quick" data-copy="${t.id}" aria-label="Kopieer tekst" title="Kopieer tekst (${lang.toUpperCase()})"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 10.5h16"/><path d="M4 15h16"/><path d="M4 19.5h9"/></svg></span><span class="ok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>
     </div>
   </div>`;
 }
@@ -276,9 +295,9 @@ function render(){
   if(!q){
     const top = templates.filter(t => usage[t.id]).sort((a,b) => usage[b.id]-usage[a.id]).slice(0,4);
     if(top.length) html += `<div class="section-title">Meest gebruikt</div><div class="list">${top.map(rowHtml).join('')}</div>`;
-    html += `<div class="section-title">Alle antwoorden (${all.length})</div>`;
+    html += `<div class="section-title">Alle antwoorden (${all.length})${LEGEND}</div>`;
   } else {
-    html += `<div class="section-title">${all.length} resultaat${all.length===1?'':'en'}</div>`;
+    html += `<div class="section-title">${all.length} resultaat${all.length===1?'':'en'}${LEGEND}</div>`;
   }
   html += all.length ? `<div class="list">${all.map(rowHtml).join('')}</div>` : `<div class="list"><div class="empty">Niets gevonden. Probeer een ander woord.</div></div>`;
   $('lists').innerHTML = html;
