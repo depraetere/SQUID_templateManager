@@ -26,6 +26,11 @@
   .spacer{flex:1;}
   .lang-btn{background:#fff; color:var(--ink); border:none; border-radius:999px; padding:7px 12px 7px 14px; font-weight:700; font-size:14px; cursor:pointer; display:flex; align-items:center; gap:6px; min-height:36px;}
   .lang-btn small{font-weight:500; color:var(--muted);}
+  .lang-inline{display:none; gap:4px; flex-wrap:wrap;}
+  .lang-inline button{border:1px solid rgba(255,255,255,.25); background:transparent; color:#fff; border-radius:999px; padding:6px 11px; font-weight:700; font-size:13px; cursor:pointer; min-height:34px;}
+  .lang-inline button:hover{background:rgba(255,255,255,.12);}
+  .lang-inline button.active{background:#fff; color:var(--ink); border-color:#fff;}
+  @media (min-width:900px){ .lang-inline{display:flex;} .lang-btn{display:none;} }
   .edit-link{color:#fff; opacity:.75; text-decoration:none; font-size:13px; padding:8px 4px;}
   .search-row{max-width:1200px; margin:10px auto 0; position:relative;}
   #q{width:100%; font-size:16px; padding:12px 40px 12px 40px; border-radius:var(--radius); border:none; background:#fff; color:var(--ink); outline:none;}
@@ -115,6 +120,7 @@
   <div class="head-row">
     <div class="brand">SQUID<span>Antwoorden</span></div>
     <div class="spacer"></div>
+    <div class="lang-inline" id="langInline" role="group" aria-label="Taal"></div>
     <a class="edit-link" href="./" title="Sjablonen bewerken">✏️ Bewerken</a>
     <button class="lang-btn" id="langBtn" aria-haspopup="true"><span id="langCode">EN</span> <small id="langName">English</small> ▾</button>
   </div>
@@ -190,12 +196,15 @@ async function load(){
 function renderLangs(){
   $('langCode').textContent = lang.toUpperCase();
   $('langName').textContent = langName(lang);
+  $('langInline').innerHTML = languages.map(l => `<button data-l="${l}" class="${l===lang?'active':''}" title="${esc(langName(l))}">${l.toUpperCase()}</button>`).join('');
   $('langGrid').innerHTML = languages.map(l => `<button data-l="${l}" class="${l===lang?'active':''}"><b>${l.toUpperCase()}</b>${esc(langName(l))}</button>`).join('');
 }
+function setLang(l){ lang = l; store.set(LANG_KEY, lang); renderLangs(); render(); }
+$('langInline').onclick = e => { const b = e.target.closest('button[data-l]'); if(b) setLang(b.dataset.l); };
 $('langBtn').onclick = () => $('langPop').classList.add('open');
 $('langPop').onclick = e => {
   const b = e.target.closest('button[data-l]');
-  if(b){ lang = b.dataset.l; store.set(LANG_KEY, lang); renderLangs(); render(); }
+  if(b) setLang(b.dataset.l);
   $('langPop').classList.remove('open');
 };
 
